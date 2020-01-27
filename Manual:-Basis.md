@@ -60,8 +60,31 @@ It's good to follow such rules while creating notes:
 * Valid (Touchable) notes should have positive IDs, while system notes should have negative IDs.
 * Apply mirror mode state before instantiating actual note objects.
 
-You should control ```maxReachTime``` field to get proper game end signal.
+You should control ```maxReachTime``` field to get proper game end signal, and ```ValidNoteCount``` to get proper combo calculation.
 
 [Example Starlight Basis code](https://github.com/thiEFcat/TSystem/blob/master/Assets/Plugins/TSystem/Example%20Project/StarlightBasis.cs) will ***really really*** help you at this point.
 
-***To be written***
+### AfterNoteLoading
+
+**Definition:** ```public override void AfterNoteLoading()```
+
+Purpose of this method is **to call ```CreateTail()``` and/or ```CreateConnector()```, which is the methods of ```Note```.**
+
+```CreateTail()``` creates ```Tail``` object of a note, which is used to connect two Hold or Slide notes.  
+```CreateConnector()``` creates ```Connector``` object of a note, which connects two Flick notes.  
+You should iterate ```notes``` field of ```IngameBasis``` to call above methods.
+
+You may ask, "Why TSystem does not automatically generate ```Tail``` and ```Connector```?".  
+This is because each Basis may have different demands for ```Tail``` and ```Connector```. For example, some Basis may use ```Connector```, while others do not.
+
+### AddScore
+
+**Definition:** ```public override void AddScore(NoteData data, JudgeType result)```
+
+Purpose of this method is **to add score value to ```JudgeBasis``` from the given data.**
+
+```JudgeType``` is an ```Enum``` which has 7 values: ```NotJudged```, ```Miss```, ```Bad```, ```Nice```, ```Great```, ```Perfect``` and ```Fantastic```.
+
+In ```JudgeBasis``` which is field-accessible via ```judge``` at ```IngameBasis```, there are ```score``` and ```percentage``` values. These values will be sent to the result. ```comboCount``` is also provided by ```judge```.
+
+So, you should calculate score and percentage based on the given data with these values.
